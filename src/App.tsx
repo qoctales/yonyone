@@ -11,6 +11,14 @@ import RegistrationConfirmation from "./pages/RegistrationConfirmation";
 import AdminRegistrations from "./pages/AdminRegistrations";
 import NotFound from "./pages/NotFound";
 import { routeSlugs } from "./i18n";
+import { AuthProvider } from "@/hooks/useAuth";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import Login from "@/pages/Login";
+import IntentionMarket from "@/pages/IntentionMarket";
+import MessagesScreen from "@/pages/Messages";
+import ConversationScreen from "@/pages/Conversation";
+import NotificationsScreen from "@/pages/Notifications";
+import MeetingDashboard from "@/pages/MeetingDashboard";
 
 const queryClient = new QueryClient();
 
@@ -54,16 +62,33 @@ function JoinGamesRoute() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          {/* Root redirect based on browser language */}
-          <Route path="/" element={<LangRedirect />} />
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            {/* Root redirect based on browser language */}
+            <Route path="/" element={<LangRedirect />} />
+            
+            {/* Auth specific routes */}
+            <Route path="/login" element={<Login />} />
 
-          {/* Language-prefixed routes */}
-          <Route path="/:lang" element={<LanguageWrapper><Index /></LanguageWrapper>} />
+            {/* Intentions Market Route */}
+            <Route path="/intentions/:id" element={<LanguageWrapper><ProtectedRoute><IntentionMarket /></ProtectedRoute></LanguageWrapper>} />
+
+            {/* Messaging Routes */}
+            <Route path="/messages" element={<LanguageWrapper><ProtectedRoute><MessagesScreen /></ProtectedRoute></LanguageWrapper>} />
+            <Route path="/messages/:id" element={<LanguageWrapper><ProtectedRoute><ConversationScreen /></ProtectedRoute></LanguageWrapper>} />
+
+            {/* Notifications */}
+            <Route path="/notifications" element={<LanguageWrapper><ProtectedRoute><NotificationsScreen /></ProtectedRoute></LanguageWrapper>} />
+
+            {/* Meetings Dashboard */}
+            <Route path="/meetings/:id" element={<LanguageWrapper><ProtectedRoute><MeetingDashboard /></ProtectedRoute></LanguageWrapper>} />
+
+            {/* Language-prefixed routes */}
+            <Route path="/:lang" element={<LanguageWrapper><ProtectedRoute><Index /></ProtectedRoute></LanguageWrapper>} />
           
           {/* Join routes for all languages */}
           <Route path="/:lang/join" element={<JoinGamesRoute />} />
@@ -84,8 +109,9 @@ const App = () => (
           {/* Catch-all */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
